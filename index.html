@@ -110,6 +110,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <div id="result">
   <div class="sheet" id="sheet"></div>
   <div class="row no-print" style="margin-top:16px">
+    <button class="primary" id="print">印刷する</button>
     <button class="primary" id="copy">テキストをコピー</button>
     <button class="ghost" id="back">入力に戻る</button>
   </div>
@@ -158,6 +159,7 @@ $('make').addEventListener('click',()=>{
   $('formArea').style.display='none'; $('result').classList.add('on'); window.scrollTo(0,0);
 });
 
+$('print').addEventListener('click',()=>window.print());
 $('back').addEventListener('click',()=>{
   $('result').classList.remove('on'); $('formArea').style.display=''; window.scrollTo(0,0);
 });
