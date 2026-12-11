@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>お困りシート</title>
+<meta name="claude:search" content="認知症などで気になる症状・始まった時期・進行の傾向・自由メモを記入する、介護家族向けの「お困りシート」チェックフォーム。結果をまとめて表示・コピーでき、相談時に見せられます。やさしい緑と白基調の問診票風デザイン。">
+<style>
+:root{
+  --bg:#f3f6f1; --surface:#ffffff; --ink:#1f2a24; --muted:#58665e;
+  --line:#cfd9d0; --accent:#2f6b4f; --accent-ink:#ffffff; --sel:#e2f0e7; --warn:#a63a2b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141a16; --surface:#1d2520; --ink:#e8efe9; --muted:#9fb0a5;
+    --line:#37453c; --accent:#7cc9a0; --accent-ink:#0f1a13; --sel:#243a2e; --warn:#ff9a88; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141a16; --surface:#1d2520; --ink:#e8efe9; --muted:#9fb0a5;
+  --line:#37453c; --accent:#7cc9a0; --accent-ink:#0f1a13; --sel:#243a2e; --warn:#ff9a88; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  font-size:18px;line-height:1.7}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.7rem;margin:8px 0 4px}
+.lead{color:var(--muted);margin:0 0 24px}
+fieldset{border:2px solid var(--line);background:var(--surface);border-radius:10px;margin:0 0 20px;padding:16px 16px 12px}
+legend{font-weight:700;font-size:1.1rem;padding:0 8px}
+.req{color:var(--warn);font-size:.85rem;font-weight:700;margin-left:6px}
+.hint{color:var(--muted);font-size:.95rem;margin:0 0 10px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px;margin:0 0 8px;border:2px solid var(--line);border-radius:8px;cursor:pointer;min-height:52px}
+.opt:has(input:checked){background:var(--sel);border-color:var(--accent)}
+.opt:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.opt input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+textarea{width:100%;min-height:130px;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:12px}
+textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.err{color:var(--warn);font-weight:700;margin:0 0 8px;display:none}
+.err.on{display:block}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;padding:14px 22px;border-radius:8px;border:2px solid var(--accent);cursor:pointer;min-height:52px}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.ghost{background:transparent;color:var(--accent)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#result{display:none}
+#result.on{display:block}
+.sheet{background:var(--surface);border:2px solid var(--accent);border-radius:10px;padding:20px}
+.sheet h2{margin:0 0 4px;font-size:1.3rem}
+.sheet h3{margin:18px 0 6px;font-size:1.05rem;border-bottom:2px solid var(--line);padding-bottom:4px}
+.sheet ul{margin:0;padding-left:1.3em}
+.sheet p{margin:0;white-space:pre-wrap}
+.date{color:var(--muted);margin:0 0 4px}
+.toast{color:var(--accent);font-weight:700;min-height:1.7em;margin-top:8px}
+.no-print{}
+@page{size:A4;margin:15mm}
+@media print{
+  :root,:root[data-theme="dark"]{--bg:#fff;--surface:#fff;--ink:#000;--muted:#333;--line:#999;--accent:#000;color-scheme:light}
+  body{background:#fff;color:#000;font-size:13pt;line-height:1.6}
+  main{max-width:none;padding:0}
+  .no-print{display:none!important}
+  #formArea{display:none!important}
+  #result{display:block!important}
+  .sheet{border:1.5px solid #000;padding:14mm;border-radius:0;break-inside:avoid}
+  .sheet h2{font-size:20pt}
+  .sheet h3{border-bottom:1px solid #000;margin-top:14pt}
+  .sheet li{margin-bottom:3pt}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="no-print" id="formArea">
+  <h1>お困りシート</h1>
+  <p class="lead">ご本人の様子で、気になることを記入してください。相談の際にそのまま見せられる形にまとめます。</p>
+
+  <fieldset id="q1">
+    <legend>Q1　気になっている・困っている症状<span class="req">必須</span></legend>
+    <p class="hint">当てはまるものをすべて選んでください。</p>
+    <div class="err" id="e1" role="alert">1つ以上選んでください。</div>
+  </fieldset>
+
+  <fieldset id="q2">
+    <legend>Q2　それらの症状はいつ頃から始まりましたか？<span class="req">必須</span></legend>
+    <p class="hint">気づいた時で結構です。</p>
+    <div class="err" id="e2" role="alert">1つ選んでください。</div>
+  </fieldset>
+
+  <fieldset id="q3">
+    <legend>Q3　それらの症状は増えたり、ひどくなっている傾向にありますか？<span class="req">必須</span></legend>
+    <div class="err" id="e3" role="alert">1つ選んでください。</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Q4　その他、気になっていること</legend>
+    <p class="hint">具体的にメモしてみましょう。</p>
+    <textarea id="memo" aria-label="その他、気になっていること" placeholder="例：夕方になると落ち着かなくなる、など"></textarea>
+  </fieldset>
+
+  <div class="row">
+    <button class="primary" id="make">シートを作成する</button>
+    <button class="ghost" id="reset">入力をクリア</button>
+  </div>
+</div>
+
+<div id="result">
+  <div class="sheet" id="sheet"></div>
+  <div class="row no-print" style="margin-top:16px">
+    <button class="primary" id="copy">テキストをコピー</button>
+    <button class="ghost" id="back">入力に戻る</button>
+  </div>
+  <div class="toast no-print" id="toast" role="status"></div>
+</div>
+</main>
+
+<script>
+const Q1=["物忘れが増えた","家事などの段取りが難しい","日時や場所、人のことがわからない","不安そうな様子がみられる","夜眠れないなど睡眠について気になる","物を盗られたと思い込むことがある","トイレ以外で排便・排尿する","叫ぶことがある","怒りっぽくなった","物を壊してしまうことがある","きつい言葉を言うことがある","行きたい場所を探して歩き回る","通院や介護を受け入れにくいことがある","同じ質問や話を繰り返すことがある","同じ行動を繰り返すことがある","ひどく落ち込んでいる"];
+const Q2=["ひと月前","3ヵ月くらい前","半年くらい前","1年くらい前","2年くらい前","3年以上前"];
+const Q3=["急激に増え、悪化していると感じる","ゆっくりだが進行していると感じる","あまり状態が変わらないと感じる"];
+
+function build(id,items,type,name){
+  const f=document.getElementById(id), err=f.querySelector('.err');
+  items.forEach((t,i)=>{
+    const l=document.createElement('label'); l.className='opt';
+    const inp=document.createElement('input'); inp.type=type; inp.name=name; inp.value=t;
+    inp.addEventListener('change',()=>err.classList.remove('on'));
+    const s=document.createElement('span'); s.textContent=t;
+    l.append(inp,s); f.insertBefore(l,err);
+  });
+}
+build('q1',Q1,'checkbox','q1');
+build('q2',Q2,'radio','q2');
+build('q3',Q3,'radio','q3');
+
+const $=id=>document.getElementById(id);
+const vals=n=>[...document.querySelectorAll('input[name='+n+']:checked')].map(x=>x.value);
+let text='';
+
+$('make').addEventListener('click',()=>{
+  const a=vals('q1'), b=vals('q2'), c=vals('q3'), m=$('memo').value.trim();
+  let bad=null;
+  [[a.length,'e1'],[b.length,'e2'],[c.length,'e3']].forEach(([n,e])=>{
+    const on=!n; $(e).classList.toggle('on',on); if(on&&!bad) bad=e;
+  });
+  if(bad){ $(bad).scrollIntoView({block:'center'}); return; }
+  const d=new Date(), ds=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';
+  text='【お困りシート】'+ds+'\n\n■ 気になっている・困っている症状\n'+a.map(x=>'・'+x).join('\n')+'\n\n■ 始まった時期\n'+b[0]+'\n\n■ 経過の傾向\n'+c[0]+'\n\n■ その他、気になっていること\n'+(m||'（記入なし）');
+  const esc=s=>s.replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]));
+  $('sheet').innerHTML='<h2>お困りシート</h2><p class="date">'+ds+'</p>'
+   +'<h3>気になっている・困っている症状</h3><ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+   +'<h3>始まった時期</h3><p>'+esc(b[0])+'</p>'
+   +'<h3>経過の傾向</h3><p>'+esc(c[0])+'</p>'
+   +'<h3>その他、気になっていること</h3><p>'+(m?esc(m):'（記入なし）')+'</p>';
+  $('formArea').style.display='none'; $('result').classList.add('on'); window.scrollTo(0,0);
+});
+
+$('back').addEventListener('click',()=>{
+  $('result').classList.remove('on'); $('formArea').style.display=''; window.scrollTo(0,0);
+});
+
+$('reset').addEventListener('click',()=>{
+  document.querySelectorAll('input').forEach(i=>i.checked=false);
+  $('memo').value=''; document.querySelectorAll('.err').forEach(e=>e.classList.remove('on'));
+});
+
+$('copy').addEventListener('click',async()=>{
+  let ok=false;
+  try{ await navigator.clipboard.writeText(text); ok=true; }catch(e){
+    const t=document.createElement('textarea'); t.value=text; document.body.appendChild(t); t.select();
+    try{ ok=document.execCommand('copy'); }catch(_){} t.remove();
+  }
+  $('toast').textContent= ok?'コピーしました。':'コピーできませんでした。画面を長押しして選択してください。';
+});
+</script>
+</body>
+</html>
